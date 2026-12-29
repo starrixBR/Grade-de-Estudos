@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Grade de estudos</title>
+<style>
+:root{--bg:#fdfdfb;--card:#fdfdfb;--ink:#1d2430;--line:#d9dde3;--blue:#2740a8;--mark:#ffe766;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#161a22;--card:#161a22;--ink:#e6e8ee;--line:#323949;--blue:#9db0ff;--mark:#635500;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#161a22;--card:#161a22;--ink:#e6e8ee;--line:#323949;--blue:#9db0ff;--mark:#635500;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:auto;padding:28px 20px 230px}
+h1,h2,#relogio{font-family:Bahnschrift,"Roboto Condensed","Arial Narrow",sans-serif}
+h1{margin:0;font-size:2.2rem;line-height:1.1}
+h2{font-size:1.25rem;margin:32px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--ink)}
+button,select,textarea,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:6px 12px;max-width:100%}
+button{cursor:pointer}button:hover{border-color:var(--blue);color:var(--blue)}
+button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--bg)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#nav{gap:20px;border-bottom:1px solid var(--line);margin:16px 0 20px}
+#nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:8px 0;color:inherit}
+#nav button[aria-pressed=true]{border-bottom-color:var(--blue);color:var(--blue);font-weight:700}
+progress{width:100%;height:6px;border:0;background:var(--line);accent-color:var(--blue)}
+progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress-value{background:var(--blue)}
+details,.row{border-bottom:1px solid var(--line);padding:12px 0 12px 12px;margin:0}
+details details{border:0;margin-top:12px}
+summary{cursor:pointer;font-weight:600}summary small{margin-left:10px;font-weight:400;opacity:.75}
+.chip{font-variant-numeric:tabular-nums}
+.linha{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+label{display:flex;gap:12px;padding:6px 0;align-items:flex-start}
+[type=checkbox]{appearance:none;-webkit-appearance:none;width:22px;height:22px;flex:none;margin:1px 0 0;padding:0;border:2px solid var(--line);border-radius:50%;display:grid;place-content:center;cursor:pointer;transition:background .2s,border-color .2s}
+[type=checkbox]:hover{border-color:var(--blue)}
+[type=checkbox]:checked{background:var(--blue);border-color:var(--blue)}
+[type=checkbox]:checked::after{content:"";width:5px;height:10px;margin-top:-3px;border:solid var(--bg);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.done span{opacity:.6;text-decoration:line-through;text-decoration-color:var(--blue)}
+.grupo{font-weight:700;margin:16px 0 2px}.sub{margin-left:28px}
+.row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+textarea{box-sizing:border-box;width:100%;height:110px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal button{padding:10px 0}.cal [aria-pressed=true]{color:var(--ink);outline:3px solid var(--blue)}
+iframe,img{width:100%;max-height:420px;border:0;object-fit:contain}iframe{height:420px}
+#crono{position:fixed;right:16px;bottom:16px;width:250px;background:var(--bg);border:2px solid var(--ink);border-radius:6px;padding:12px;box-shadow:5px 5px 0 var(--line);cursor:grab;touch-action:none}
+#crono.mini{width:170px}#crono select{width:100%}
+#relogio{font-size:2.4rem;text-align:center;font-variant-numeric:tabular-nums}
+#versao{position:fixed;inset:0;width:100%;height:100%;max-height:none;z-index:9;background:var(--bg)}
+@media(max-width:600px){main{padding:calc(16px + env(safe-area-inset-top)) 14px 200px}h1{font-size:1.7rem}#nav{gap:14px;flex-wrap:nowrap;overflow-x:auto}button{min-height:40px}.cal button{padding:8px 0}#crono{right:10px;bottom:calc(10px + env(safe-area-inset-bottom))}}
+#crono{background:#18213f;color:#fff;border:0;border-radius:22px;padding:16px;box-shadow:0 12px 30px #0006}
+#crono button,#crono select{background:#ffffff14;color:#fff;border:0;border-radius:20px}#crono option{color:#000}
+#crono .linha{justify-content:center;margin-bottom:0}#crono .linha button:first-child{background:#8fe3b0;color:#10281b;font-weight:700}
+#relogio{font-size:2.8rem;letter-spacing:2px;margin:6px 0}#crono.rodando{box-shadow:0 0 0 3px #8fe3b0,0 12px 30px #0006}
+dialog{width:min(620px,92vw);max-height:86vh;box-sizing:border-box;border:0;border-radius:16px;padding:0 20px 20px;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0007}
+dialog::backdrop{background:#0008}.topo{position:sticky;top:0;background:var(--bg);justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line)}
+dialog .linha textarea{flex:1;height:auto;min-width:180px}dialog img{display:block;margin:10px 0}
+#crono{width:200px;padding:10px;border-radius:18px}#relogio{font-size:1.8rem;margin:2px 0}#crono button{min-height:30px;padding:3px 10px}
+#crono.mini{width:auto;display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:40px}#crono.mini #relogio{font-size:1rem;letter-spacing:0;margin:0}#crono.mini .linha{margin:0}
+#concurso{border:0;padding:4px 0;font-weight:600;color:var(--blue)}
+.principal{background:var(--blue);color:var(--bg);border-radius:30px;margin-left:auto}
+.mural{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.ficha{display:flex;flex-direction:column;gap:4px;text-align:left;padding:12px;border-radius:14px;overflow:hidden}.ficha:hover{box-shadow:0 6px 18px #0002}
+.ficha img{height:120px;object-fit:cover;border-radius:8px}.ficha span{font-size:.85rem;opacity:.7}
+.galeria{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+figure{margin:0;width:130px;display:flex;flex-direction:column;gap:4px}figure img{width:130px;height:130px;object-fit:cover;border-radius:10px;margin:0;cursor:zoom-in}figure button{font-size:.8rem;overflow:hidden;text-overflow:ellipsis}
+.zona{width:130px;height:130px;border:2px dashed var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;padding:0}.zona input{position:absolute;opacity:0;width:1px;height:1px}
+.titulo{width:100%;box-sizing:border-box;border:0;border-bottom:2px solid var(--line);border-radius:0;font-size:1.4rem;font-weight:700;margin:12px 0}
+.folha{height:320px;line-height:28px;border:0;background:repeating-linear-gradient(transparent 0 27px,var(--line) 27px 28px) local}
+.cheio{width:100%;box-sizing:border-box}
+dialog.luz{width:96vw;max-width:96vw;height:92vh;max-height:92vh;padding:0;background:#000;overflow:auto}
+dialog.luz img{width:100%;height:100%;max-height:none;object-fit:contain;margin:0;cursor:zoom-in}dialog.luz.zoom img{width:220%;height:auto;cursor:zoom-out}
+dialog.luz button{position:fixed;top:6vh;right:4vw;background:#000a;color:#fff}
+</style></head><body>
+<main><div class="row" style="background:none;border:0;padding:0"><h1>Grade de estudos</h1><button id="tema">Tema claro/escuro</button></div><button id="concurso"></button><br><small id="resumo"></small><progress id="barra" max="1" value="0"></progress>
+<nav id="nav" class="linha"></nav><p id="aviso" role="status"></p><div id="tela"></div></main>
+<aside id="crono" aria-label="Cronômetro"></aside>
+<script>
+const M = [{"nome": "Língua Portuguesa", "topicos": ["1 Compreensão e interpretação de textos de gêneros variados.", "2 Reconhecimento de tipos e gêneros textuais.", "3 Domínio da ortografia oficial.", "3.1 Acentuação gráfica e emprego do hífen.", "4 Domínio dos mecanismos de coesão e coerência textual.", "4.1 Emprego de elementos de referenciação, substituição e repetição, de conectores e de outros elementos de sequenciação textual.", "4.2 Emprego de tempos e modos verbais.", "4.3 Coerência e progressão textual.", "5 Domínio da estrutura morfossintática do período.", "5.1 Emprego das classes de palavras.", "5.2 Relações de coordenação entre orações e entre termos da oração.", "5.3 Relações de subordinação entre orações e entre termos da oração.", "5.4 Emprego dos sinais de pontuação.", "5.5 Concordância verbal e nominal.", "5.6 Regência verbal e nominal.", "5.7 Emprego do sinal indicativo de crase.", "5.8 Colocação dos pronomes átonos.", "6 Reescrita de frases e parágrafos do texto.", "6.1 Significação das palavras.", "6.2 Substituição de palavras ou de trechos de texto.", "6.3 Reorganização da estrutura de orações e de períodos do texto.", "6.4 Reescrita de textos de diferentes gêneros e níveis de formalidade.", "7 Figuras de linguagem: reconhecimento e efeitos de sentido no texto."]}, {"nome": "DF e RIDE, legislação, mulheres, primeiros socorros e SEI", "topicos": ["1 Realidade étnica, social, histórica, geográfica, cultural, política e econômica do Distrito Federal e da Região Integrada de Desenvolvimento do Distrito Federal e Entorno (RIDE), instituída pela Lei Complementar Federal nº 94/1998 e suas alterações; e regulamentada pelo Decreto Federal nº 7.469/2011 e suas alterações.", "2 II Plano Distrital de Políticas para Mulheres, aprovado pelo Decreto Distrital nº 42.590/2021: eixos, objetivos, metas e ações.", "3 Lei Orgânica do Distrito Federal e suas alterações (Título I; Título II, Capítulo V, Seção I, e Capítulo VI; Título VI, Capítulo IV, Seção I).", "4 Lei Complementar Distrital nº 840/2011 e suas alterações (Títulos I, V, VI e VII).", "5 Lei Federal nº 11.340/2006 e suas alterações (Lei Maria da Penha).", "6 Decreto Distrital nº 44.918/2023 (Valorização das mulheres e combate ao machismo na Rede Pública de Ensino do Distrito Federal).", "7 Noções básicas de primeiros socorros no ambiente escolar.", "7.1 Segurança do local, proteção do socorrista e prevenção de acidentes.", "7.2 Reconhecimento de situações de urgência e emergência e acionamento do socorro especializado.", "7.3 Cuidados iniciais em casos de engasgo, sangramento, fratura, queimadura, desmaio, convulsão e intoxicação.", "7.4 Reconhecimento de parada cardiorrespiratória e noções de ressuscitação cardiopulmonar.", "7.5 Particularidades do atendimento a lactentes, crianças, adolescentes e adultos no ambiente escolar.", "8 Noções de utilização do Sistema Eletrônico de Informações (SEI), versão 4.0 (Manual SEIUSAR 4.0, da Secretaria de Estado de Economia do Distrito Federal)."]}, {"nome": "Normas da carreira e da administração escolar", "topicos": ["1 Lei Distrital nº 5.106/2013 e suas alterações (Capítulos I a VII e IX).", "2 Acesso à informação no Distrito Federal (Lei Distrital nº 4.990/2012 e suas alterações).", "3 Lei Geral de Proteção de Dados Pessoais (Lei Federal nº 13.709/2018 e suas alterações).", "4 Código de Ética dos Servidores e Empregados Públicos Civis do Poder Executivo do Distrito Federal (Anexo II do Decreto Distrital nº 37.297/2016 e suas alterações)."]}, {"nome": "Noções de Direito Administrativo", "topicos": ["1 Estado, governo e organização administrativa:", "1.1 Estado, governo e administração pública: conceitos, distinções e finalidades.", "1.2 Administração direta e indireta; órgãos e entidades; autarquias, fundações públicas, empresas públicas e sociedades de economia mista.", "1.3 Centralização, descentralização e desconcentração administrativa.", "2 Princípios da administração pública:", "2.1 Legalidade, impessoalidade, moralidade, publicidade e eficiência.", "2.2 Finalidade, motivação, razoabilidade, proporcionalidade, segurança jurídica e interesse público.", "3 Agentes públicos:", "3.1 Conceito e espécies de agentes públicos; distinção entre cargo, emprego e função públicos.", "3.2 Cargos públicos e funções de confiança no Distrito Federal (Lei Complementar Distrital nº 840/2011 e suas alterações: Título II).", "4 Poderes administrativos:", "4.1 Poderes hierárquico, disciplinar, regulamentar e de polícia.", "4.2 Atuação vinculada e discricionária.", "4.3 Uso e abuso do poder; excesso de poder e desvio de finalidade.", "5 Atos administrativos:", "5.1 Conceito, elementos, atributos, classificação e espécies.", "5.2 Extinção dos atos administrativos: anulação, revogação e cassação.", "5.3 Convalidação dos atos administrativos: requisitos e limites.", "6 Processo administrativo no Distrito Federal:", "6.1 Princípios; direitos e deveres dos administrados; contraditório e ampla defesa.", "6.2 Competência, delegação e avocação; impedimento e suspeição.", "6.3 Instauração, instrução, comunicação dos atos, prazos e prioridades de tramitação.", "6.4 Dever de decidir e motivação das decisões; recursos administrativos e revisão.", "6.5 Lei Federal nº 9.784/1999, nos termos de sua aplicação ao Distrito Federal pela Lei Distrital nº 2.834/2001 e suas alterações.", "7 Controle da administração pública e responsabilidade civil do Estado:", "7.1 Controle administrativo, legislativo, judicial e social; controle interno e externo; atuação dos tribunais de contas.", "7.2 Autotutela; controle de legalidade e de mérito dos atos administrativos e seus limites.", "7.3 Responsabilidade civil do Estado: fundamentos, elementos, causas excludentes e atenuantes; responsabilidade do agente público e direito de regresso.", "8 Serviços públicos e direitos dos usuários:", "8.1 Conceito, características e princípios dos serviços públicos; continuidade, regularidade e adequação da prestação.", "8.2 Direitos e deveres dos usuários; participação, proteção e defesa dos direitos dos usuários dos serviços públicos.", "8.3 Carta de Serviços ao Usuário; manifestações dos usuários; ouvidorias e conselhos de usuários.", "8.4 Avaliação dos serviços públicos e da satisfação dos usuários.", "8.5 Lei Federal nº 13.460/2017 e suas alterações."]}, {"nome": "Noções de Administração Pública", "topicos": ["1 Modelos de administração pública:", "1.1 Modelos patrimonialista, burocrático e gerencial: características e diferenças.", "1.2 Evolução da administração pública brasileira.", "1.3 Orientação da gestão pública para o atendimento ao cidadão e para o alcance de resultados.", "2 Governança pública:", "2.1 Conceito e distinção entre governança e gestão.", "2.2 Mecanismos de governança: liderança, estratégia e controle.", "2.3 Transparência, integridade, participação social, prestação de contas e responsabilização.", "2.4 Geração de valor público e atendimento às necessidades da sociedade.", "2.5 Resolução nº 2/2023 CIG/SEEDF, de 29 de junho de 2023, que Institui a Política de Integridade Pública da Secretaria de Estado de Educação do Distrito Federal."]}, {"nome": "Fundamentos legais e políticas educacionais", "topicos": ["1 Constituição Federal de 1988 e suas alterações (Título VIII, Capítulo III, Seção I-Da Educação, abrangendo os arts. 205 a 214, inclusive os dispositivos acrescidos nesse intervalo).", "2 Lei de Diretrizes e Bases da Educação Nacional (Lei Federal nº 9.394/1996 e suas alterações: Títulos I a IV; Título V, Capítulos I, II, III, V e V-A; Títulos VI a VIII).", "3 Estatuto da Criança e do Adolescente (Lei Federal nº 8.069/1990 e suas alterações: Livro I: Título I; Título II, Capítulo I, Capítulo II, e Capítulo IV; Título III, Capítulo I. Livro II: Título II; Título IV; Título V).", "4 Resolução CEDF nº 2/2023 e suas alterações (Títulos I, II, III e VII, relativos à educação e ao sistema de ensino do Distrito Federal, à educação básica, à organização geral das instituições educacionais e aos profissionais da educação).", "5 Lei Henry Borel: prevenção e enfrentamento da violência doméstica e familiar contra a criança e o adolescente (Lei Federal nº 14.344/2022 e suas alterações)."]}, {"nome": "1 Organização do trabalho e melhoria de processos", "topicos": ["1.1 Organização de rotinas administrativas: prioridades, distribuição de atividades e acompanhamento de prazos.", "1.2 Planejamento: objetivos, metas, planos de ação e acompanhamento de resultados.", "1.3 Mapeamento e melhoria de processos; fluxogramas; padronização e simplificação de procedimentos; ciclo PDCA e ferramenta 5W2H.", "1.4 Organização e análise de dados; elaboração e interpretação de tabelas, indicadores e relatórios gerenciais.", "1.5 Controles internos: conferência, rastreabilidade dos registros e prevenção de falhas."]}, {"nome": "2 Processo administrativo e probidade", "topicos": ["2.1 Processo administrativo no Distrito Federal: princípios, competência, impedimento e suspeição, instrução, provas, motivação, decisão, recursos e revisão (Lei Federal nº 9.784/1999, conforme recepção pela Lei Distrital nº 2.834/2001 e suas alterações).", "2.2 Instrução de processos: conferência documental, identificação de pendências e elaboração de manifestações administrativas.", "2.3 Improbidade administrativa (Lei Federal nº 8.429/1992 e suas alterações)."]}, {"nome": "3 Redação oficial e atendimento ao público", "topicos": ["3.1 Manual de Comunicação Oficial do Governo do Distrito Federal: documentos eletrônicos, 2023, aprovado pelo Decreto Distrital nº 44.610/2023.", "3.2 Clareza, objetividade, concisão, impessoalidade e padronização.", "3.3 Finalidade, estrutura e elaboração de ofícios, memorandos, despachos, atas, relatórios, informações técnicas e minutas de atos administrativos; correio eletrônico corporativo.", "3.4 Atendimento aos usuários e à comunidade escolar: comunicação acessível, orientação e encaminhamento de demandas; respeito à diversidade e trabalho em equipe."]}, {"nome": "4 Administração de materiais e patrimônio", "topicos": ["4.1 Classificação de materiais; previsão de necessidades e controle de estoques.", "4.2 Recebimento, conferência, armazenagem e distribuição de materiais.", "4.3 Registro, tombamento, movimentação e inventário de bens; termos de responsabilidade; conservação e baixa patrimonial."]}, {"nome": "5 Gestão de documentos e informações", "topicos": ["5.1 Noções de arquivologia: ciclo de vida dos documentos, classificação e arquivamento.", "5.2 Protocolo: recebimento, registro, distribuição, tramitação e expedição.", "5.3 Avaliação, temporalidade e destinação de documentos públicos (Lei Distrital nº 2.545/2000 e suas alterações).", "5.4 Conservação e digitalização de documentos (Decreto Federal nº 10.278/2020).", "5.5 Sistema Eletrônico de Informações do Governo do Distrito Federal (SEI-GDF): criação e tramitação de processos; produção e inclusão de documentos; assinatura eletrônica; pesquisa e níveis de acesso.", "5.6 Acesso à informação: divulgação, procedimentos, restrições e responsabilidades (Lei Distrital nº 4.990/2012 e suas alterações: Capítulos I a V).", "5.7 Proteção de dados pessoais: conceitos, princípios, tratamento pelo poder público e segurança (Lei Federal nº 13.709/2018 e suas alterações: Capítulos I, II, IV e VII)."]}, {"nome": "6 Noções de administração orçamentária e financeira", "topicos": ["6.1 Plano plurianual, lei de diretrizes orçamentárias e lei orçamentária anual.", "6.2 Receitas e despesas públicas: classificação e estágios; empenho, liquidação e pagamento; suprimento de fundos (Lei Federal nº 4.320/1964 e suas alterações: Títulos I e VI).", "6.3 Acompanhamento da execução orçamentária e financeira; conferência de comprovantes e organização de documentos para prestação de contas."]}, {"nome": "7 Apoio às contratações públicas (Lei Federal nº 14.133/2021 e suas alterações; Decreto Distrital nº 44.330/2023 e suas alterações)", "topicos": ["7.1 Noções de licitação e contratação direta; planejamento das contratações e especificação de materiais e serviços.", "7.2 Pesquisa de preços e elaboração de planilhas comparativas.", "7.3 Gestão e fiscalização contratual: atribuições e responsabilidades; acompanhamento de prazos, registro de ocorrências e recebimento de bens e serviços."]}, {"nome": "8 Informática aplicada às atividades administrativas", "topicos": ["8.1 Windows 11: recursos básicos e organização de arquivos e pastas.", "8.2 Edição de textos, planilhas e apresentações: Microsoft 365 e Google Workspace, em português; fórmulas e funções básicas, filtros, tabelas e gráficos.", "8.3 Internet, navegadores, correio eletrônico e ferramentas de busca.", "8.4 Armazenamento, compartilhamento e permissões de acesso em nuvem: OneDrive e Google Drive.", "8.5 Segurança da informação: golpes digitais, códigos maliciosos, senhas, autenticação em dois fatores e backup.", "8.6 Inteligência artificial generativa: conceitos, aplicações administrativas e elaboração de instruções (prompts); limitações, verificação de informações, revisão humana, proteção de dados e direitos autorais."]}];
+const NOVOS={
+"6:1.3 ":["1.3 Mapeamento e melhoria de processos.","1.4 Fluxogramas; padronização e simplificação de procedimentos.","1.5 Ciclo PDCA.","1.6 Ferramenta 5W2H."],
+"6:1.4 ":["1.7 Organização e análise de dados; elaboração e interpretação de tabelas, indicadores e relatórios gerenciais."],
+"6:1.5 ":["1.8 Controles internos: conferência, rastreabilidade dos registros e prevenção de falhas."],
+"11:6.1 ":["6.1 Plano plurianual.","6.2 Lei de diretrizes orçamentárias.","6.3 Lei orçamentária anual."],
+"11:6.2 ":["6.4 Receitas e despesas públicas: classificação e estágios; empenho, liquidação e pagamento; suprimento de fundos.","6.5 Lei Federal nº 4.320/1964 e suas alterações: Títulos I e VI."],
+"11:6.3 ":["6.6 Acompanhamento da execução orçamentária e financeira; conferência de comprovantes e organização de documentos para prestação de contas."]};
+let S=[];
+const VERSAO=2;
+const num=t=>(t.match(/^\d+(\.\d+)*(?= )/)||[])[0];
+const montar=()=>{S=d.materias;S.forEach(s=>s.chaves=s.itens.filter(a=>!num(a.t)||!s.itens.some(b=>b.t.startsWith(num(a.t)+"."))).map(a=>a.k))};
+function padrao(x){
+  const troca={};
+  const lista=M.flatMap((m,b)=>{
+    const itens=m.topicos.flatMap(t=>{
+      const antiga=b+":"+t,n=Object.keys(NOVOS).find(p=>antiga.startsWith(p));
+      if(!n)return[{k:antiga,t}];
+      const novos=NOVOS[n].map(v=>({k:b+":n "+v,t:v}));troca[antiga]=novos.map(a=>a.k);return novos;
+    });
+    const g=b<3?0:b<5?1:b<6?2:3,parte=(id,nome,f)=>({id,nome,g,b,itens:itens.filter(a=>f(parseInt(a.t)))});
+    if(b===1)return[parte("1","DF, legislação e políticas para mulheres",n=>n<=6),parte("1b","Primeiros socorros e SEI",n=>n>6)];
+    if(b===3)return[parte("3","Direito Administrativo I (1 a 5)",n=>n<=5),parte("3b","Direito Administrativo II (6 a 8)",n=>n>5)];
+    return[{id:String(b),nome:m.nome,g,b,itens}];
+  });
+  for(const[a,n]of Object.entries(troca)){
+    if(x.feito?.[a])n.forEach(k=>x.feito[k]=x.feito[a]);
+    for(const l of Object.values(x.hist||{}))if(l.includes(a))l.push(...n);
+  }
+  return lista;
+}
+const GRUPOS=["Conhecimentos básicos","Conhecimentos complementares","Conhecimentos específicos comuns","Conhecimentos específicos do cargo","Minhas matérias"];
+const DIAS=["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
+const iso=x=>x.toLocaleDateString("sv"), hoje=()=>iso(new Date()), br=x=>x.split("-").reverse().join("/");
+const $=id=>document.getElementById(id);
+function el(tag,texto,pai,classe){const e=document.createElement(tag);if(texto)e.textContent=texto;if(classe)e.className=classe;if(pai)pai.append(e);return e}
+function botao(texto,pai,acao){const b=el("button",texto,pai);b.onclick=acao;return b}
+
+function ajustar(x){
+  if(!x.hist){x.hist={};for(const[k,v]of Object.entries(x.feito||{}))(x.hist[v]||=[]).push(k)}
+  x.materias||=padrao(x);x.redacoes||=[];d=x;montar();
+  const g=x.grade||[];
+  if(!x.grade||Array.isArray(g)){x.grade={};S.forEach((s,i)=>x.grade[s.id]=[].concat(g[s.b]??1+i%6))}
+  for(const k of ["feito","diario","tempo","metas","notas","sites","arquivos","ciclos","reinicio"])x[k]||={};
+  x.crono||={acum:0,inicio:0,k:""};delete x.meta;
+  return x;
+}
+let d, store=null, arqs=null, pronto=false, aba="Hoje", dia=hoje(), mes=new Date(), todas=false;
+const abertas=new Set(), memoria={};
+d=ajustar({});
+let espera;
+async function gravarJa(){
+  clearTimeout(espera);if(!pronto)return;
+  try{await store.set("dados",d);await store.save()}catch(e){$("aviso").textContent="Não foi possível salvar. "+e}
+}
+const salvar=()=>{clearTimeout(espera);espera=setTimeout(gravarJa,400)};
+document.addEventListener("visibilitychange",gravarJa);
+const loja=id=>window.__TAURI__.store.load(`dados/arq/${id}.json`,{autoSave:false});
+async function ler(id){if(!pronto)return memoria[id];return await(await loja(id)).get("v")||await arqs.get(id)}
+async function gravar(id,v){if(!pronto){memoria[id]=v;return}const l=await loja(id);await l.set("v",v);await l.save()}
+async function apagar(id){if(!pronto){delete memoria[id];return}const l=await loja(id);await l.delete("v");await l.save();await arqs.delete(id);await arqs.save()}
+const dataURL=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});
+async function foto(f,max=1800){
+  const img=await createImageBitmap(f),e=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement("canvas");
+  c.width=img.width*e;c.height=img.height*e;c.getContext("2d").drawImage(img,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.85);
+}
+function campo(tag,pai,dica,valor){const i=el(tag,"",pai);i.placeholder=dica;i.setAttribute("aria-label",dica);i.value=valor||"";return i}
+function janela(titulo,corpo,aoFechar){
+  const j=el("dialog","",document.body),topo=el("div","",j,"linha topo"),area=el("div","",j);
+  el("strong",titulo,topo);const fim=()=>{aoFechar?.();j.close?.();j.remove();desenhar()};
+  botao("Fechar",topo,fim);j.oncancel=e=>{e.preventDefault();fim()};
+  const pintar=()=>{area.replaceChildren();corpo(area,pintar)};pintar();j.showModal?.();
+}
+const mudou=()=>{salvar();desenhar()};
+const segundos=(s,x)=>Object.entries(d.tempo[x]||{}).reduce((a,[k,v])=>a+(k===s.id||s.chaves.includes(k)?v:0),0);
+function historico(x,k,v){
+  const l=(d.hist[x]||[]).filter(y=>y!==k);if(v)l.push(k);
+  l.length?d.hist[x]=l:delete d.hist[x];
+}
+function marcar(k,x,v){
+  if(x===hoje()){
+    if(v){d.feito[k]=x;historico(x,k,true)}
+    else{if(d.feito[k]===x)historico(x,k,false);delete d.feito[k]}
+  }else{
+    historico(x,k,v);
+    const m=S.find(q=>q.chaves.includes(k));
+    if(v){if(x>(d.reinicio[m.id]||""))d.feito[k]||=x}else if(d.feito[k]===x)delete d.feito[k];
+  }
+}
+function caixa(pai,texto,marcado,acao){
+  const l=el("label","",pai,marcado?"done":""),c=el("input","",l);
+  c.type="checkbox";c.checked=marcado;el("span",texto,l);
+  c.onchange=()=>{acao(c.checked);mudou()};return l;
+}
+function dobra(chave,pai){
+  const x=el("details","",pai);x.open=abertas.has(chave);
+  x.ontoggle=()=>x.open?abertas.add(chave):abertas.delete(chave);return x;
+}
+function confirmar(pai,acao){let ok=false;const b=botao("Remover",pai,()=>{if(ok)return acao();ok=true;b.textContent="Confirmar remoção"})}
+function extras(s){janela(s.nome,(box,pintar)=>{
+  el("h3","Notas",box);const nota=campo("textarea",box,"Escreva suas notas",d.notas[s.id]);nota.oninput=()=>{d.notas[s.id]=nota.value;salvar()};
+  el("h3","Sites",box);const linha=el("div","",box,"linha"),url=campo("input",linha,"Cole o endereço e aperte Enter");
+  const add=()=>{let u=url.value.trim();if(!u)return;if(!/^https?:\/\//i.test(u))u="https://"+u;(d.sites[s.id]||=[]).push(u);salvar();pintar()};
+  url.onkeydown=e=>{if(e.key==="Enter")add()};botao("Adicionar",linha,add);
+  (d.sites[s.id]||[]).forEach((u,i)=>{const r=el("div","",box,"row");
+    botao(u.replace(/^https?:\/\//,"").slice(0,40),r,()=>window.__TAURI__?window.__TAURI__.opener.openUrl(u):window.open(u));
+    confirmar(r,()=>{d.sites[s.id].splice(i,1);salvar();pintar()})});
+  el("h3","Fotos e arquivos",box);
+  const g=el("div","",box,"galeria");
+  (d.arquivos[s.id]||[]).forEach((a,i)=>{const c=el("figure","",g),ehFoto=a.tipo.startsWith("image");
+    if(ehFoto){const m=miniatura(c,a.id);m.onclick=()=>ampliar(m.src)}
+    else botao("📄 "+a.nome,c,async()=>{
+      const dados=await ler(a.id);if(!dados||!/^text\/|pdf/.test(a.tipo)){$("aviso").textContent="Só dá para abrir imagens, PDFs e textos.";return}
+      const url=URL.createObjectURL(await(await fetch(dados)).blob());janela(a.nome,b=>{el("iframe","",b).src=url});
+    });
+    confirmar(c,async()=>{d.arquivos[s.id].splice(i,1);await apagar(a.id);salvar();pintar()})});
+  const receber=async fs=>{for(const f of fs){
+    if(f.size>10e6){$("aviso").textContent=f.name+" passa de 10 MB.";continue}
+    const id="arq"+Date.now()+Math.floor(Math.random()*999);await gravar(id,await dataURL(f));(d.arquivos[s.id]||=[]).push({id,nome:f.name,tipo:f.type})}
+    salvar();pintar()};
+  zona(g,"+ Foto ou arquivo","",receber);
+  nota.onpaste=e=>{const fs=[...e.clipboardData.files];if(fs.length){e.preventDefault();receber(fs)}};
+})}
+function editar(s){janela("Editar matéria",(box,pintar)=>{
+  const feito=()=>{montar();salvar()};
+  const nome=campo("input",box,"Nome da matéria",s.nome);nome.onchange=()=>{s.nome=nome.value;salvar();crono()};
+  el("p","Comece com número (7, 7.1) para criar títulos e subitens.",box);
+  s.itens.forEach((a,i)=>{const r=el("div","",box,"linha"),t=campo("textarea",r,"Texto do item",a.t);t.rows=2;t.onchange=()=>{a.t=t.value;feito()};
+    if(i)botao("↑",r,()=>{s.itens.splice(i-1,0,...s.itens.splice(i,1));feito();pintar()});
+    confirmar(r,()=>{s.itens.splice(i,1);feito();pintar()})});
+  const r=el("div","",box,"linha"),n=campo("input",r,"Novo item");
+  botao("Adicionar item",r,()=>{if(!n.value.trim())return;s.itens.push({k:"n"+Date.now(),t:n.value.trim()});feito();pintar()});
+  el("h3","Excluir matéria inteira",box);confirmar(box,()=>{d.materias=d.materias.filter(m=>m!==s);feito();crono();box.parentNode.remove();desenhar()});
+})}
+function novaMateria(t){
+  const r=el("div","",t,"linha"),n=campo("input",r,"Nome da nova matéria");
+  botao("Adicionar matéria",r,()=>{if(!n.value.trim())return;const m={id:"m"+Date.now(),nome:n.value.trim(),g:4,itens:[]};d.materias.push(m);d.grade[m.id]=[];montar();mudou();crono();editar(m)});
+}
+function ultimoDomingo(){const x=new Date();x.setDate(x.getDate()-x.getDay());return iso(x)}
+function ampliar(src){
+  const j=el("dialog","",document.body,"luz"),i=el("img","",j);i.src=src;i.alt="Foto ampliada";
+  const fim=()=>{j.close?.();j.remove()};botao("✕",j,fim);i.onclick=()=>j.classList.toggle("zoom");j.oncancel=e=>{e.preventDefault();fim()};j.showModal?.();
+}
+function miniatura(pai,id,pronta){const i=el("img","",pai);i.alt="Foto";i.loading="lazy";pronta?i.src=pronta:ler(id).then(v=>i.src=v||"");return i}
+function zona(pai,texto,aceita,receber){
+  const l=el("label",texto,pai,"zona"),f=el("input","",l);f.type="file";f.multiple=true;if(aceita)f.accept=aceita;
+  f.onchange=()=>receber([...f.files]);return l;
+}
+function editorRedacao(x){
+  x.fotos||=x.foto?[x.foto]:[];delete x.foto;
+  janela("Redação",(box,pintar)=>{
+    const tm=campo("input",box,"Tema da redação",x.tema);tm.className="titulo";tm.oninput=()=>{x.tema=tm.value;salvar()};
+    const data=campo("input",box,"Data",x.data);data.type="date";data.onchange=()=>{x.data=data.value;salvar()};
+    const g=el("div","",box,"galeria");
+    x.fotos.forEach((id,n)=>{const c=el("figure","",g),img=miniatura(c,id);img.onclick=()=>ampliar(img.src);
+      confirmar(c,async()=>{x.fotos.splice(n,1);if(!n)delete x.mini;await apagar(id);salvar();pintar()})});
+    const receber=async fs=>{for(const f of fs){try{
+      const id="red"+Date.now()+Math.floor(Math.random()*999);await gravar(id,await foto(f));
+      if(!x.fotos.length)x.mini=await foto(f,360);x.fotos.push(id);
+    }catch{$("aviso").textContent="Não consegui abrir essa foto. Use JPG ou PNG."}}salvar();pintar()};
+    zona(g,"📷 Adicionar foto","image/*",receber);
+    const tx=campo("textarea",box,"Digite ou cole aqui a versão em texto",x.texto);tx.className="folha";
+    const conta=el("small","",box),contar=()=>conta.textContent=`${(tx.value.match(/\S+/g)||[]).length} palavras · salvo automaticamente`;
+    tx.oninput=()=>{x.texto=tx.value;contar();salvar()};contar();
+    tx.onpaste=e=>{const fs=[...e.clipboardData.files];if(fs.length){e.preventDefault();receber(fs)}};
+    el("div","",box,"linha");
+    confirmar(box,async()=>{for(const id of x.fotos)await apagar(id);d.redacoes=d.redacoes.filter(y=>y!==x);salvar();box.parentNode.remove();desenhar()});
+  },()=>{if(!x.tema&&!x.texto&&!x.fotos.length)d.redacoes=d.redacoes.filter(y=>y!==x);salvar()});
+}
+function redacao(t){
+  const topo=el("div","",t,"linha");el("h2","Minhas redações",topo);
+  botao("+ Nova redação",topo,()=>{const x={id:"red"+Date.now(),data:ultimoDomingo(),tema:"",texto:"",fotos:[]};d.redacoes.push(x);editorRedacao(x)}).className="principal";
+  if(!d.redacoes.length)el("p","Sua primeira redação aparece aqui, com a foto e o texto.",t);
+  const g=el("div","",t,"mural");
+  [...d.redacoes].sort((a,b)=>b.data.localeCompare(a.data)).forEach(x=>{
+    const c=el("button","",g,"ficha"),id=x.fotos?.[0]||x.foto;if(id)miniatura(c,id,x.mini);
+    el("small",br(x.data),c);el("strong",x.tema||"Sem tema",c);el("span",(x.texto||"").slice(0,110),c);c.onclick=()=>editorRedacao(x);
+  });
+}
+function concurso(){janela("Meu concurso",box=>{
+  d.concurso||={};
+  for(const[k,r]of [["nome","Nome do concurso"],["cargo","Cargo"],["banca","Banca"]]){
+    el("p",r,box,"grupo");const c=campo("input",box,r,d.concurso[k]);c.className="cheio";c.oninput=()=>{d.concurso[k]=c.value;salvar()};
+  }
+})}
+function cartao(s,x,pai){
+  const box=el("details","",pai),agora=x===hoje();
+  const marcado=k=>agora?!!d.feito[k]:(d.hist[x]||[]).includes(k);
+  const n=s.chaves.filter(marcado).length,min=Math.floor(segundos(s,x)/60),meta=d.metas[s.id];
+  box.style.borderLeft="6px solid "+cor(s);
+  const sum=el("summary",s.nome,box);
+  el("small",agora?`${n} de ${s.chaves.length}`:`${n} neste dia`,sum);
+  el("small",meta?`${min} de ${meta} min`:`${min} min`,sum,"chip");
+  if(meta)Object.assign(el("progress","",sum),{max:meta,value:min});
+  const encher=()=>{
+  if(box.dataset.cheio)return;box.dataset.cheio=1;
+  const m=el("div","",box,"linha");
+  el("span","Meta diária:",m);
+  const definir=v=>{v>0?d.metas[s.id]=v:delete d.metas[s.id];mudou()};
+  botao("−15",m,()=>definir((meta||0)-15));
+  const inp=el("input","",m);inp.type="number";inp.min=0;inp.value=meta||"";inp.style.width="80px";inp.setAttribute("aria-label","Meta em minutos");inp.onchange=()=>definir(Math.round(+inp.value));
+  el("span","min",m);botao("+15",m,()=>definir((meta||0)+15));
+  if(!agora){
+    const r=el("div","",box,"linha");el("span","Minutos estudados neste dia:",r);
+    const t=el("input","",r);t.type="number";t.min=0;t.value=min;t.style.width="80px";
+    t.onchange=()=>{
+      const o=d.tempo[x]||={};[s.id,...s.chaves].forEach(k=>delete o[k]);
+      if(+t.value>0)o[s.id]=Math.round(+t.value*60);if(!Object.keys(o).length)delete d.tempo[x];mudou();
+    };
+  }
+  s.itens.forEach(({k,t})=>{
+    if(!s.chaves.includes(k)){el("p",t,box,"grupo");return}
+    const l=caixa(box,t+(agora&&d.feito[k]?` (${br(d.feito[k])})`:""),marcado(k),v=>marcar(k,x,v));
+    const n=num(t);if(n&&s.itens.some(y=>num(y.t)===n.slice(0,n.lastIndexOf("."))))l.classList.add("sub");
+  });
+  if(agora&&n&&n===s.chaves.length)botao("Desmarcar tudo e começar novo ciclo",box,()=>{
+    s.chaves.forEach(k=>delete d.feito[k]);d.ciclos[s.id]=(d.ciclos[s.id]||0)+1;d.reinicio[s.id]=x;mudou();
+  });
+  if(d.ciclos[s.id])el("p","Ciclos concluídos: "+d.ciclos[s.id],box);
+  const f=el("div","",box,"linha");botao("📎 Notas, sites e arquivos",f,()=>extras(s));botao("✏️ Editar conteúdo",f,()=>editar(s));
+  };
+  box.open=abertas.has(s.id);if(box.open)encher();
+  box.ontoggle=()=>{if(box.open){abertas.add(s.id);encher()}else abertas.delete(s.id)};
+}
+const cor=s=>["#2e7dd1","#8e5bd0","#c77700","#1f9d6b","#c2417a"][s.g];
+const totalDia=x=>Object.values(d.tempo[x]||{}).reduce((a,v)=>a+v,0);
+const ativo=x=>!!(d.hist[x]||d.tempo[x]||d.diario[x]);
+const recuar=n=>{const x=new Date();x.setDate(x.getDate()-n);return iso(x)};
+function sequencia(){let i=ativo(hoje())?0:1,n=0;while(ativo(recuar(i++)))n++;return n}
+const bateu=x=>{const sem=new Date(x+"T12:00").getDay(),l=S.filter(s=>d.metas[s.id]&&d.grade[s.id].includes(sem));return l.length>0&&l.every(s=>segundos(s,x)>=d.metas[s.id]*60)};
+function guardar(){
+  const c=d.crono,n=decorrido();
+  if(!S.some(m=>m.id===c.k)||!n)return false;
+  const o=d.tempo[hoje()]||={};o[c.k]=(o[c.k]||0)+n;c.acum=c.inicio=0;return true;
+}
+function comecar(id){
+  const c=d.crono;
+  if(c.k!==id){if(decorrido()&&!guardar()){$("aviso").textContent="Escolha a matéria do tempo atual no cronômetro e salve antes.";return}c.k=id}
+  if(!c.inicio)c.inicio=c.visto=Date.now();
+  d.mini=false;mudou();crono();
+}
+function plano(t){
+  el("p",`Sequência: ${sequencia()} dia(s) estudando`,t);
+  S.filter(s=>d.grade[s.id].includes(new Date().getDay())).forEach(s=>{
+    const r=el("div","",t,"row");r.style.borderLeft="6px solid "+cor(s);
+    const falta=(d.metas[s.id]||0)-Math.floor(segundos(s,hoje())/60);
+    el("span",s.nome+" · "+(!d.metas[s.id]?"sem meta":falta>0?`faltam ${falta} min`:"meta batida ✓"),r);
+    botao("Começar",r,()=>comecar(s.id));
+  });
+}
+function semana(t){
+  const box=el("div","",t,"row"),l=[6,5,4,3,2,1,0].map(recuar),max=Math.max(3600,...l.map(totalDia));
+  box.style.display="block";
+  el("strong",`Últimos 7 dias: ${(l.reduce((a,x)=>a+totalDia(x),0)/3600).toFixed(1).replace(".",",")} h · sequência: ${sequencia()} dia(s)`,box);
+  l.forEach(x=>{const r=el("div","",box,"linha");el("small",br(x).slice(0,5),r);const g=el("progress","",r);g.max=max;g.value=totalDia(x);g.style.flex=1;el("small",Math.floor(totalDia(x)/60)+" min",r)});
+}
+let busca="";
+const limpo=x=>x.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+function pesquisa(t){
+  const i=el("input","",t);i.type="search";i.value=busca;i.placeholder="Buscar assunto ou lei, ex.: proteção de dados";i.style.width="100%";
+  const res=el("div","",t);
+  const listar=()=>{
+    res.replaceChildren();const q=limpo(busca.trim());if(!q)return;
+    S.forEach(s=>s.chaves.forEach(k=>{const x=s.itens.find(a=>a.k===k).t;if(limpo(x).includes(q))caixa(res,s.nome+" · "+x,!!d.feito[k],v=>marcar(k,hoje(),v))}));
+    if(!res.firstChild)el("p","Nada encontrado.",res);
+  };
+  i.oninput=()=>{busca=i.value;listar()};listar();
+}
+function vistaDia(x,t){
+  const sem=new Date(x+"T12:00").getDay();
+  el("h2",`${DIAS[sem]}, ${br(x)}`+(x===hoje()?" (hoje)":" (editando o passado)"),t);
+  caixa(t,"Cumpri o estudo deste dia",!!d.diario[x],v=>v?d.diario[x]=true:delete d.diario[x]);
+  const b=botao("Mostrar todas as matérias",t,()=>{todas=!todas;desenhar()});b.setAttribute("aria-pressed",todas);
+  if(x===hoje()&&aba==="Hoje")plano(t);
+  const lista=S.filter(s=>todas||d.grade[s.id].includes(sem)||segundos(s,x)||s.chaves.some(k=>(d.hist[x]||[]).includes(k)));
+  if(!lista.length)el("p","Nenhuma matéria para este dia.",t);
+  lista.forEach(s=>cartao(s,x,t));
+}
+function calendario(t){
+  const nav=el("div","",t,"row"),y=mes.getFullYear(),m=mes.getMonth();
+  botao("Mês anterior",nav,()=>{mes=new Date(y,m-1,1);desenhar()});
+  el("strong",mes.toLocaleDateString("pt-BR",{month:"long",year:"numeric"}),nav);
+  botao("Próximo mês",nav,()=>{mes=new Date(y,m+1,1);desenhar()});
+  semana(t);
+  const g=el("div","",t,"cal");DIAS.forEach(x=>el("small",x.slice(0,3),g));
+  for(let v=new Date(y,m,1).getDay();v;v--)el("span","",g);
+  for(let n=1;n<=new Date(y,m+1,0).getDate();n++){
+    const x=iso(new Date(y,m,n)),b=botao(String(n),g,()=>{dia=x;desenhar()});
+    if(ativo(x))b.style.background=`rgba(46,160,67,${Math.min(.25+totalDia(x)/14400,.9)})`;
+    if(bateu(x))b.textContent=n+" ✓";
+    b.disabled=x>hoje();b.setAttribute("aria-pressed",x===dia);
+  }
+  vistaDia(dia,t);
+}
+function atualizacao(t){
+  el("h2","Atualizar o programa",t);
+  if(!window.__TAURI__){el("p","Disponível no programa instalado.",t);return}
+  el("p","Escolha um novo index.html. Seus dados continuam guardados. Use apenas arquivos em que você confia.",t);
+  const instalar=async h=>{const at=await window.__TAURI__.store.load("dados/atualizacao.json",{autoSave:false});h?await at.set("html",h):await at.delete("html");await at.save();await gravarJa();window.top.location.reload()};
+  const f=el("input","",t);f.type="file";f.accept=".html";f.setAttribute("aria-label","Arquivo de atualização");
+  f.onchange=async()=>{const h=await f.files[0].text();if(!h.includes("__pronto")){$("aviso").textContent="Este arquivo não é uma versão da grade de estudos.";return}instalar(h)};
+  botao("Voltar à versão instalada",t,()=>instalar(null));
+  window.__TAURI__.path.appDataDir().then(p=>el("p","Seus dados ficam na pasta “dados” dentro de: "+p,t));
+}
+function desenhar(){
+  const chaves=S.flatMap(s=>s.chaves),n=chaves.filter(k=>d.feito[k]).length;
+  $("resumo").textContent=`${n} de ${chaves.length} itens no ciclo atual`;$("barra").value=n/(chaves.length||1);
+  $("concurso").textContent="🎯 "+([d.concurso?.nome,d.concurso?.cargo,d.concurso?.banca].filter(Boolean).join(" · ")||"Qual concurso você está fazendo?");
+  $("concurso").onclick=concurso;
+  $("nav").replaceChildren();
+  ["Hoje","Matérias","Grade","Redação","Calendário","Ajustes"].forEach(a=>botao(a,$("nav"),()=>{aba=a;dia=hoje();mes=new Date();desenhar()}).setAttribute("aria-pressed",a===aba));
+  const t=$("tela");t.replaceChildren();
+  if(aba==="Hoje")vistaDia(hoje(),t);
+  else if(aba==="Calendário")calendario(t);
+  else if(aba==="Redação")redacao(t);
+  else if(aba==="Ajustes"){
+    atualizacao(t);el("h2","Backup",t);
+    el("p","O backup inclui os arquivos enviados. Para restaurar, escolha o arquivo salvo ou cole o texto e clique em Restaurar.",t);
+    const completo=async()=>{const conteudo={};for(const f of [...Object.values(d.arquivos).flat(),...d.redacoes.flatMap(r=>(r.fotos||(r.foto?[r.foto]:[])).map(id=>({id})))])conteudo[f.id]=await ler(f.id);return JSON.stringify({...d,conteudo})};
+    const l=el("div","",t,"linha");
+    botao("Copiar backup",l,async()=>{try{await navigator.clipboard.writeText(await completo());$("aviso").textContent="Backup copiado."}catch{$("aviso").textContent="Não foi possível copiar."}});
+    botao("Salvar em arquivo",l,async()=>{
+      const nome=`backup-estudos-${hoje()}.json`,T=window.__TAURI__;
+      try{
+        const texto=await completo();
+        if(!T){const k=el("a");k.href=URL.createObjectURL(new Blob([texto]));k.download=nome;k.click();return}
+        const destino=await T.dialog.save({defaultPath:nome,filters:[{name:"Backup",extensions:["json"]}]});
+        if(!destino)return;
+        await T.fs.writeTextFile(destino,texto);$("aviso").textContent="Backup salvo.";window.scrollTo(0,0);
+      }catch(e){$("aviso").textContent="Não foi possível salvar o backup: "+e;window.scrollTo(0,0)}
+    });
+    const a=el("textarea","",t);a.placeholder="Cole aqui o backup";
+    const f=el("input","",t);f.type="file";f.setAttribute("aria-label","Arquivo de backup");
+    f.onchange=async()=>{if(f.files[0])a.value=await f.files[0].text()};
+    botao("Restaurar",t,async()=>{
+      try{
+        const x=JSON.parse(a.value);if(!x.feito||!x.grade)throw 0;
+        for(const[id,v]of Object.entries(x.conteudo||{}))await gravar(id,v);
+        delete x.conteudo;d=ajustar(x);tema();mudou();crono();$("aviso").textContent="Backup restaurado.";
+      }catch{$("aviso").textContent="Esse texto não é um backup válido."}
+    });
+  }else{if(aba==="Matérias"){pesquisa(t);novaMateria(t)}let g0;S.forEach(s=>{
+    if(s.g!==g0)el("h2",GRUPOS[g0=s.g],t);
+    if(aba==="Matérias"){cartao(s,hoje(),t);return}
+    const r=el("div","",t,"row");el("span",s.nome,r);
+    const g=el("div","",r,"linha");
+    DIAS.forEach((nome,j)=>{
+      const on=d.grade[s.id].includes(j);
+      botao(nome.slice(0,3),g,()=>{d.grade[s.id]=on?d.grade[s.id].filter(k=>k!==j):[...d.grade[s.id],j];mudou()}).setAttribute("aria-pressed",on);
+    });
+  });}
+}
+const decorrido=()=>Math.floor((d.crono.acum+(d.crono.inicio?Date.now()-d.crono.inicio:0))/1000);
+const fmt=s=>[s/3600,s/60%60,s%60].map(v=>String(Math.floor(v)).padStart(2,"0")).join(":");
+function posicionar(x,y){
+  const a=$("crono");
+  a.style.left=Math.max(0,Math.min(x,innerWidth-a.offsetWidth))+"px";a.style.top=Math.max(0,Math.min(y,innerHeight-a.offsetHeight))+"px";
+  a.style.right=a.style.bottom="auto";
+}
+const tema=()=>{d.tema?document.documentElement.dataset.theme=d.tema:delete document.documentElement.dataset.theme};
+$("tema").onclick=()=>{const escuro=d.tema?d.tema==="dark":!!window.matchMedia?.("(prefers-color-scheme: dark)").matches;d.tema=escuro?"light":"dark";tema();salvar()};
+function crono(){
+  const a=$("crono"),c=d.crono;a.replaceChildren();
+  a.className=(d.mini?"mini ":"")+(c.inicio?"rodando":"");
+  botao(d.mini?"⤢":"–",a,()=>{d.mini=!d.mini;salvar();crono()});
+  const s=el("select","",a);s.hidden=!!d.mini;s.add(new Option("Escolha a matéria",""));S.forEach(m=>s.add(new Option(m.nome,m.id)));
+  s.value=c.k;s.onchange=()=>{c.k=s.value;salvar()};
+  el("div",fmt(decorrido()),a).id="relogio";
+  const l=el("div","",a,"linha");
+  const agir=f=>()=>{$("aviso").textContent="";f();salvar();crono()};
+  botao(c.inicio?"❚❚":"▶",l,agir(()=>{if(c.inicio){c.acum+=Date.now()-c.inicio;c.inicio=0}else c.inicio=c.visto=Date.now()}));
+  if(d.mini)return;
+  botao("Salvar",l,agir(()=>{if(guardar())desenhar();else $("aviso").textContent="Escolha uma matéria e conte algum tempo antes de salvar."}));
+  botao("Zerar",l,agir(()=>{c.acum=c.inicio=0}));
+}
+let solto=null;
+$("crono").onpointerdown=e=>{
+  if(e.target.closest("button,select"))return;
+  const r=$("crono").getBoundingClientRect();solto={x:e.clientX-r.left,y:e.clientY-r.top};$("crono").setPointerCapture(e.pointerId);
+};
+$("crono").onpointermove=e=>{if(solto)posicionar(e.clientX-solto.x,e.clientY-solto.y)};
+$("crono").onpointerup=$("crono").onpointercancel=()=>{if(!solto)return;solto=null;const r=$("crono").getBoundingClientRect();d.pos=[r.left,r.top];salvar()};
+(async()=>{
+  if(window.__TAURI__){
+    try{
+      const abrir=n=>window.__TAURI__.store.load(n,{autoSave:false});
+      if(window===window.parent){
+        const at=await abrir("dados/atualizacao.json"),html=await at.get("html");
+        if(html&&+(html.match(/const VERSAO=(\d+)/)?.[1]||0)<=VERSAO){await at.delete("html");await at.save()}
+        else if(html){
+          const q=document.createElement("iframe");q.id="versao";
+          window.__pronto=()=>clearTimeout(limite);
+          const limite=setTimeout(async()=>{await at.delete("html");await at.save();location.reload()},8000);
+          q.srcdoc=html.replace("<head>","<head><scr"+"ipt>window.__TAURI__=parent.__TAURI__</scr"+"ipt>");
+          document.body.append(q);return;
+        }
+      }
+      store=await abrir("dados/progresso.json");arqs=await abrir("dados/arquivos.json");
+      let salvo=await store.get("dados");
+      if(!salvo){
+        const antigo=await abrir("progresso.json");salvo=await antigo.get("dados");
+        for(const l of Object.values(salvo?.arquivos||{}))for(const f of l)await arqs.set(f.id,await antigo.get(f.id));
+        await arqs.save();
+      }
+      d=ajustar(salvo||d);pronto=true;await gravarJa();
+    }catch(e){store=arqs=null;$("aviso").textContent="Não foi possível abrir seus dados; nada será salvo. "+e}
+  }else $("aviso").textContent="Modo de teste no navegador: nada é salvo.";
+  if(!d.compacto){d.mini=true;d.compacto=true;delete d.pos}
+  tema();desenhar();crono();if(d.pos)posicionar(...d.pos);
+  window.parent.__pronto?.();
+  let naTela=hoje();
+  setInterval(()=>{
+    const r=$("relogio");if(r&&d.crono.inicio)r.textContent=fmt(decorrido());
+    if(hoje()!==naTela&&!document.querySelector("dialog")){naTela=dia=hoje();desenhar()}
+  },500);
+})();
+</script></body></html>
